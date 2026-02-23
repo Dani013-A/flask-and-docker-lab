@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flask Docker CRUD</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        button {
+            margin-left: 10px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Sample CRUD Operations</h2>
+
+<input type="text" id="itemInput" placeholder="Enter item name">
+<button onclick="addItem()">Add Item</button>
+
+<h3>Items:</h3>
+<ul id="itemList"></ul>
+
+<script>
+async function fetchItems() {
+    const res = await fetch('/items');
+    const data = await res.json();
+
+    const list = document.getElementById('itemList');
+    list.innerHTML = '';
+
+    data.forEach(item => {
+        const list2 = document.createElement('li');
+        list2.innerHTML = `${item.name} 
+            <button onclick="deleteItem('${item._id}')">Delete</button>`;
+        list.appendChild(list2);
+    });
+}
+
+async function addItem() {
+    const name = document.getElementById('itemInput').value;
+
+    if (!name) return;
+
+    await fetch('/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+    });
+
+    document.getElementById('itemInput').value = '';
+    fetchItems();
+}
+
+async function deleteItem(id) {
+    await fetch(`/items/${id}`, {
+        method: 'DELETE'
+    });
+
+    fetchItems();
+}
+
+fetchItems();
+</script>
+
+</body>
+</html>
